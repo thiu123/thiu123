@@ -1,0 +1,32 @@
+name: Contribution skyline
+
+on:
+  schedule:
+    - cron: "17 17 * * *" # 00:17 in Ho Chi Minh City
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uharfbuzz==0.57.0
+      - run: python contributions.py
+      # One commit, replaced every day, so the images never pile up in the history
+      - name: Publish to the output branch
+        working-directory: dist
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b output
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Update contribution skyline"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" output
