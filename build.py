@@ -24,6 +24,7 @@ PAPER = "#f8fbf9"
 # Pictures have no background, so each comes in GitHub's light and dark theme
 INK = {"light": "#111a16", "dark": "#edf2ef"}
 MUTED = {"light": "#5c6963", "dark": "#93a19a"}
+ACCENT = {"light": GREEN, "dark": "#5fcf9f"}
 LINE = {"light": "#c9d2cd", "dark": "#3b4741"}
 
 GREETING = "Hi, I’m Hieu."
@@ -112,32 +113,53 @@ def hero(theme):
         f'<path fill="{INK[theme]}" d="{body[0]}"/><path fill="{MUTED[theme]}" d="{body[1]}"/>')
 
 
-# ── Stack: colour marks the tools used daily, the rest stay quiet ─────────────
+# ── Stack: colour marks the tools used every day, the rest stay quiet ─────────
 def icon(slug, x, y, size, fill):
     url = f"https://cdn.jsdelivr.net/npm/simple-icons@15/icons/{slug}.svg"
     path = re.search(r' d="([^"]+)"', fetch(f"{slug}.svg", url).read_text(encoding="utf-8"))[1]
     return f'<path fill="{fill}" transform="translate({x:.1f} {y:.1f}) scale({size / 24:.3f})" d="{path}"/>'
 
 
-DAILY = [  # name, icon, colours
+# name, icon, then colours for the tools used every day
+FRONTEND = [
     ("Vue", "vuedotjs", {"light": "#2f9e6e", "dark": "#42b883"}),
     ("Nuxt", "nuxt", {"light": "#00b86b", "dark": "#00dc82"}),
     ("TypeScript", "typescript", {"light": "#3178c6", "dark": "#4a90dc"}),
+    ("React", "react"), ("Next.js", "nextdotjs"), ("JavaScript", "javascript"),
+    ("Tailwind", "tailwindcss"), ("Pinia", "pinia"),
 ]
-ALSO = [
-    ("React", "react"), ("Next.js", "nextdotjs"), ("JavaScript", "javascript"), ("Tailwind", "tailwindcss"),
-    ("Pinia", "pinia"), ("NestJS", "nestjs"), ("Node.js", "nodedotjs"), ("MongoDB", "mongodb"),
-    ("MySQL", "mysql"), ("Socket.IO", "socketdotio"),
+BACKEND = [
+    ("NestJS", "nestjs"), ("Node.js", "nodedotjs"), ("Socket.IO", "socketdotio"),
+    ("MongoDB", "mongodb"), ("MySQL", "mysql"),
+]
+
+def stack(theme, file, title, items):
+    """The two halves sit side by side on a desktop and one above the other on a phone."""
+    size, body = 15, f'<path fill="{INK[theme]}" d="{text(title, 0, 15, 16, weight=600, tracking=-0.01)[0]}"/>'
+    for i, (name, slug, *colors) in enumerate(items):
+        x, y = i % 2 * 150, 44 + i // 2 * 30
+        label, end = text(name, x + 25, y + size * 0.36, size, tracking=-0.01)
+        assert end <= x + 140, f"{name} does not fit"
+        body += icon(slug, x, y - size * 0.6, size * 1.2, colors[0][theme] if colors else MUTED[theme])
+        body += f'<path fill="{INK[theme] if colors else MUTED[theme]}" d="{label}"/>'
+    svg(f"{file}-{theme}.svg", 320, 160, f"{title}: {', '.join(item[0] for item in items)}", body)
+
+
+# ── The numbers: the one place the brand green is used large ─────────────────
+FACTS = [
+    ("2 years", ["building frontends", "professionally"]), ("~90%", ["of the commits on", "a shop dashboard"]),
+    ("20+", ["responsive website", "templates built"]), ("~4,000", ["clients on the platform", "those templates serve"]),
 ]
 
 
-def tool(theme, name, slug, colors=None):
-    """One image per tool, all equally wide, so they line up in columns and wrap by themselves on a phone."""
-    size, ink = (19, INK[theme]) if colors else (15, MUTED[theme])
-    label, end = text(name, 29, 13 + size * 0.36, size, tracking=-0.01)
-    assert end <= 136, f"{name} does not fit"
-    svg(f"tool-{slug}-{theme}.svg", 136, 26, name,
-        icon(slug, 0, 13 - size * 0.55, size * 1.1, colors[theme] if colors else ink) + f'<path fill="{ink}" d="{label}"/>')
+def facts(theme, file, pair):
+    body = ""
+    for i, (value, words) in enumerate(pair):
+        x = i * 176
+        assert max(text(word, x, 0, 14)[1] for word in words) <= x + 168, f"{words} does not fit"
+        body += f'<path fill="{ACCENT[theme]}" d="{lines([value], x + 1, 34, 38, 1, weight=600, tracking=-0.04)}"/>'
+        body += f'<path fill="{MUTED[theme]}" d="{lines(words, x + 1, 60, 14, 1.35)}"/>'
+    svg(f"{file}-{theme}.svg", 346, 86, ", ".join(f"{value} {' '.join(words)}" for value, words in pair), body)
 
 
 def button(file, label, ink, fill="none", stroke="none"):
@@ -155,8 +177,10 @@ if __name__ == "__main__":
     button("button-portfolio.svg", "View portfolio", PAPER, fill=GREEN)
     for theme in INK:
         hero(theme)
-        for item in [*DAILY, *ALSO]:
-            tool(theme, *item)
+        facts(theme, "facts-work", FACTS[:2])
+        facts(theme, "facts-reach", FACTS[2:])
+        stack(theme, "stack-frontend", "Frontend", FRONTEND)
+        stack(theme, "stack-backend", "Backend and data", BACKEND)
         for name, label in (("cv", "Read my CV"), ("email", "Email me"), ("linkedin", "LinkedIn")):
             button(f"button-{name}-{theme}.svg", label, INK[theme], stroke=LINE[theme])
     for made in sorted(OUT.iterdir()):
