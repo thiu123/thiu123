@@ -1,23 +1,24 @@
-"""Draws the last year of GitHub contributions as a skyline, into dist/.
+"""Draws the last year of GitHub contributions as a garden, into dist/.
 .github/workflows/contributions.yml runs it every day.
 
     pip install uharfbuzz
     python contributions.py
 """
+import math
 import os
 import re
 import urllib.request
 from datetime import date
 from pathlib import Path
 
-from build import LIME, PAPER, lines, text
+from build import INK, LINE, MUTED, lines, text
 
 LOGIN = os.environ.get("GITHUB_REPOSITORY_OWNER", "thiu123")
 OUT = Path(__file__).parent / "dist"
-PANEL, MUTED = "#0c2119", "#9dbcae"
-# Top colour by share of the busiest day
-RAMP = ["#1a7a54", "#2ba673", "#6fdc9f", LIME]
-EMPTY = "#17382b"
+COLORS = {  # stem, second leaf, petals, heart of the blossom
+    "light": ("#006a43", "#4fae82", "#f9b915", "#b3520a"),
+    "dark": ("#3aa877", "#7fd6ad", "#ffc93c", "#b3520a"),
+}
 
 
 def parse(html):
@@ -45,73 +46,71 @@ def longest_streak(days):
     return best
 
 
-def shade(color, amount):
-    return "#" + "".join(f"{round(int(color[i:i + 2], 16) * amount):02x}" for i in (1, 3, 5))
+def garden(file, theme, days, period, w, tallest, notes):
+    """One stem per week, one leaf per active day, and a mai blossom (yellow, five petals) on the busiest week."""
+    stem, leaf, petal, heart = COLORS[theme]
+    start, weeks = days[0][0], {}
+    for when, count in days:
+        weeks.setdefault((when - start).days // 7, []).append(count)
+    totals = [sum(week) for week in weeks.values()]
+    peak = max(totals)
+    best = max(i for i, total in enumerate(totals) if total == peak) if peak else None
+    edge, ground = 28, tallest + 36
+    step = (w - 2 * edge) / (len(totals) - 1)
 
+    plants, bloom = "", ""
+    for i, week in weeks.items():
+        x, active = edge + i * step, sum(1 for n in week if n)
+        if not active:
+            plants += f'<circle cx="{x:.1f}" cy="{ground - 3}" r="1.5" fill="{LINE[theme]}"/>'
+            continue
+        up = max(tallest * (totals[i] / peak) ** 0.8, 10 + active * 7)
+        lean = math.sin(i * 2.4) * up * 0.07
 
-def skyline(file, days, period, w, h, pad, x0, y0, week, day, tallest, number, stats_x, stats_y, stats_gap):
-    """`week` and `day` are the screen steps (x, y) for one week along and one day down."""
-    peak = max(max(n for _, n in days), 1)
-    start = days[0][0]
+        def along(t):
+            """A point on the stem, which bends over towards its tip."""
+            return x + lean * t * t, ground - up * t
 
-    def at(across, down, up=0.0):
-        return f"{x0 + across * week[0] + down * day[0]:.1f} {y0 + across * week[1] + down * day[1] - up:.1f}"
-
-    def tile(when):
-        across, down = divmod((when - start).days, 7)
-        a, b, c, d = across + 0.08, across + 0.92, down + 0.08, down + 0.92
-        return f"M{at(a, c)}L{at(b, c)}L{at(b, d)}L{at(a, d)}Z"
-
-    def tower(when, count):
-        across, down = divmod((when - start).days, 7)
-        a, b, c, d = across + 0.08, across + 0.92, down + 0.08, down + 0.92
-        up = 5 + (tallest - 5) * (count / peak) ** 0.75
-        top = f'M{at(a, c, up)}L{at(b, c, up)}L{at(b, d, up)}L{at(a, d, up)}Z'
-        color = RAMP[min(int(count / peak * len(RAMP)), len(RAMP) - 1)]
-        origin = at(a, d).replace(" ", "px ") + "px"
-        return (f'<g class="up" style="transform-origin:{origin};animation-delay:{0.3 + across * 0.022:.2f}s">'
-                f'<path fill="{color}" d="{top}"/>'
-                f'<path fill="{shade(color, 0.72)}" d="M{at(a, d, up)}L{at(b, d, up)}L{at(b, d)}L{at(a, d)}Z"/>'
-                f'<path fill="{shade(color, 0.5)}" d="M{at(a, c, up)}L{at(a, d, up)}L{at(a, d)}L{at(a, c)}Z"/></g>')
-
-    # Back to front: later weeks are further away, later days are nearer
-    order = sorted(days, key=lambda item: (-((item[0] - start).days // 7), (item[0] - start).days % 7))
-    ground = "".join(tile(when) for when, _ in days)
-    towers = "".join(tower(*item) for item in order if item[1])
+        tip = along(1)
+        shape = f'<path d="M{x:.1f} {ground}Q{x:.1f} {ground - up / 2:.1f} {tip[0]:.1f} {tip[1]:.1f}" stroke="{stem}" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
+        size = min(step * 0.62, 10)
+        for n in range(active):
+            # The last leaf closes the tip, unless the blossom sits there
+            t = (n + 1) / (active + (i == best))
+            lx, ly = along(t)
+            turn = (-1) ** (n + i) * (18 if t == 1 else 52)
+            shape += (f'<path fill="{leaf if n % 2 else stem}" transform="translate({lx:.1f} {ly:.1f}) rotate({turn}) scale({size / 10:.2f})" '
+                      f'd="M0 1C-4.5 -2 -4 -8 0 -12C4 -8 4.5 -2 0 1Z"/>')
+        delay = 0.2 + i / len(totals) * 1.1
+        plants += f'<g class="grow" style="transform-origin:{x:.1f}px {ground}px;animation-delay:{delay:.2f}s">{shape}</g>'
+        if i == best:
+            petals = "".join(f'<path transform="rotate({k * 72})" d="M0 0C-12 -5 -11 -20 0 -19C11 -20 12 -5 0 0Z"/>' for k in range(5))
+            threads = "".join(f'<circle cx="{5.6 * math.sin(k * math.pi / 4):.1f}" cy="{5.6 * math.cos(k * math.pi / 4):.1f}" r="1.1"/>' for k in range(8))
+            bloom = (f'<g transform="translate({tip[0]:.1f} {tip[1]:.1f})"><g transform="scale(1.35)"><g class="bloom"><g fill="{petal}">{petals}</g>'
+                     f'<g fill="{heart}"><circle r="2.4"/>{threads}</g></g></g></g>')
 
     months = ""
     for when, _ in days:
-        across = (when - start).days // 7
-        if when.day == 1 and across * week[0] < (days[-1][0] - start).days // 7 * week[0] - 20:
-            months += lines([when.strftime("%b")], x0 + across * week[0] + 7 * day[0],
-                            y0 + across * week[1] + 7 * day[1] + 16, 12, 1)
+        x = edge + (when - start).days // 7 * step
+        if when.day == 1 and x < w - 40:
+            months += text(when.strftime("%b"), x - 4, ground + 22, 13)[0]
 
-    total = sum(n for _, n in days)
-    weeks = {}
-    for when, count in days:
-        weeks[(when - start).days // 7] = weeks.get((when - start).days // 7, 0) + count
-    facts = [(sum(1 for _, n in days if n), ("active", "days")), (longest_streak(days), ("days in", "a row")),
-             (max(weeks.values()), ("in the", "best week"))]
-    big = lines([str(total)], pad, pad + number * 0.72, number, 1, weight=600, tracking=-0.045)
-    caption = lines([f"contributions in the last {period}"], pad, pad + number * 0.72 + 28, 17, 1)
-    for i, (value, words) in enumerate(facts):
-        x = stats_x + i * stats_gap
-        big += lines([str(value)], x, stats_y, 30, 1, weight=600, tracking=-0.03)
-        caption += lines(words, x, stats_y + 21, 14, 1.25)
-        assert max(text(word, x, 0, 14)[1] for word in words) <= w - pad + 1, f"{file}: {words} does not fit"
-
-    label = f"{total} contributions in the last {period}, " + ", ".join(f"{value} {' '.join(words)}" for value, words in facts)
-    still = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{label}">
+    title = f"{sum(totals)} contributions in the last {period}"
+    title_y = ground + 62
+    assert max(text(line, 0, 0, 16)[1] for line in notes) <= w, f"{file}: caption does not fit"
+    h = title_y + 4 + len(notes) * 24 + 20
+    still = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{title}. {' '.join(notes)}">
 <style></style>
-<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="13.5" fill="{PANEL}" stroke="#808a85" stroke-opacity=".35"/>
-<path fill="{EMPTY}" d="{ground}"/>
-{towers}
-<path fill="{PAPER}" d="{big}"/><path fill="{MUTED}" d="{caption}{months}"/>
+<path d="M0 {ground}H{w}" stroke="{LINE[theme]}" stroke-width="1.5"/>
+{plants}{bloom}
+<path fill="{INK[theme]}" d="{lines([title], 0, title_y, 20, 1, weight=600, tracking=-0.02)}"/>
+<path fill="{MUTED[theme]}" d="{months}{lines(notes, 0, title_y + 26, 16, 1.5)}"/>
 </svg>
 """
-    rise = ".up{animation:up .7s cubic-bezier(.16,1,.3,1) both}@keyframes up{from{transform:scaleY(0)}}"
-    (OUT / f"{file}-still.svg").write_text(still, encoding="utf-8")
-    (OUT / f"{file}.svg").write_text(still.replace("<style></style>", f"<style>{rise}</style>"), encoding="utf-8")
+    motion = (".grow{animation:grow .9s cubic-bezier(.16,1,.3,1) both}.bloom{animation:bloom .8s cubic-bezier(.16,1,.3,1) 1.7s both}"
+              "@keyframes grow{from{transform:scale(0)}}@keyframes bloom{from{transform:scale(0) rotate(-70deg)}}")
+    (OUT / f"{file}-{theme}-still.svg").write_text(still, encoding="utf-8")
+    (OUT / f"{file}-{theme}.svg").write_text(still.replace("<style></style>", f"<style>{motion}</style>"), encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -121,6 +120,9 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     # Columns are whole weeks, starting on a Sunday like GitHub's own graph
     half = year[-(25 * 7 + (year[-1][0] - year[0][0]).days % 7 + 1):]
-    skyline("contributions", year, "year", 840, 400, 40, 36, 306, (13.5, -3.7), (6.6, 7.4), 96, 76, 500, 312, 112)
-    skyline("contributions-narrow", half, "6 months", 360, 452, 24, 22, 278, (10.4, -3.4), (5.8, 7), 84, 60, 24, 388, 108)
+    for theme in COLORS:
+        garden("garden", theme, year, "year", 840, 170,
+               ["Each stem is a week, each leaf an active day. The flower is my busiest week."])
+        garden("garden-narrow", theme, half, "6 months", 360, 150,
+               ["Each stem is a week, each leaf an active", "day. The flower is my busiest week."])
     print(sum(n for _, n in year), "contributions drawn")
