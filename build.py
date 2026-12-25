@@ -1,5 +1,5 @@
 """Builds every image in assets/. Text becomes outlines, so it looks the same on every machine.
-The contribution graph is separate: see contributions.py.
+The contribution snake is separate: see .github/workflows/contributions.yml.
 
     pip install uharfbuzz
     python build.py
@@ -131,13 +131,12 @@ ALSO = [
 
 
 def stack(file, theme, w, big, big_step, columns, row_h, small):
-    """Daily tools sit `big_step` apart: beside each other when it is an x step, stacked when it is a y step."""
-    body, (dx, dy) = "", big_step
+    body = ""
     for i, (name, slug, *colors) in enumerate(DAILY):
-        x, y = i * dx, big * 0.75 + i * dy
+        x, y = i * big_step, big * 0.75
         body += icon(slug, x, y - big * 0.55, big * 1.1, colors[theme == "dark"])
         body += f'<path fill="{INK[theme]}" d="{text(name, x + big * 1.5, y + big * 0.36, big, tracking=-0.03)[0]}"/>'
-    top, rows = big * 1.5 + 2 * dy + 20, -(-len(ALSO) // columns)
+    top, rows = big * 1.5 + 12, -(-len(ALSO) // columns)
     for i, (name, slug) in enumerate(ALSO):
         # Two columns read down, frontend left and backend right; five read across
         row, column = divmod(i, columns) if columns > 2 else (i % rows, i // rows)
@@ -161,10 +160,10 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     button("button-portfolio.svg", "View portfolio", PAPER, fill=GREEN)
     for theme in INK:
-        hero(f"hero-{theme}.svg", theme, 840, 186, 124, 108, [" ".join(ROLE)], 30, 170)
-        hero(f"hero-narrow-{theme}.svg", theme, 360, 164, 74, 64, ROLE, 24, 118)
-        stack(f"tools-{theme}.svg", theme, 840, 30, (168, 0), 5, 40, 16)
-        stack(f"tools-narrow-{theme}.svg", theme, 360, 26, (0, 46), 2, 38, 16)
+        hero(f"hero-{theme}.svg", theme, 840, 134, 84, 74, [" ".join(ROLE)], 24, 118)
+        hero(f"hero-narrow-{theme}.svg", theme, 360, 132, 58, 50, ROLE, 20, 90)
+        stack(f"tools-{theme}.svg", theme, 700, 20, 140, 5, 34, 15)
+        stack(f"tools-narrow-{theme}.svg", theme, 360, 17, 112, 2, 32, 15)
         for name, label in (("cv", "Read my CV"), ("email", "Email me"), ("linkedin", "LinkedIn")):
             button(f"button-{name}-{theme}.svg", label, INK[theme], stroke=LINE[theme])
     for made in sorted(OUT.iterdir()):

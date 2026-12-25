@@ -14,20 +14,16 @@ jobs:
   draw:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install uharfbuzz==0.57.0
-      - run: python contributions.py
       - uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
             dist/snake-light.svg?color_snake=#f9b915&color_dots=#e9efec,#a9dcc3,#4fae82,#1b8559,#006a43
             dist/snake-dark.svg?color_snake=#ffc93c&color_dots=#1a231f,#0f4d35,#1b7a54,#3aa877,#7fd6ad
-      # For visitors who asked for less motion: the full graph with the snake at rest
+      # Trim the side margin so the grid lines up with the text, then make a copy with
+      # the snake at rest for visitors who asked for less motion
       - run: |
+          sed -Ei 's/viewBox="-16 -32 880 192" width="880"/viewBox="-2 -32 852 192" width="852"/' dist/*.svg
           for theme in light dark; do
             sed -E 's/animation-name: ?[a-z0-9]+//g' "dist/snake-$theme.svg" > "dist/snake-$theme-still.svg"
           done
