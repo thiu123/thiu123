@@ -27,7 +27,7 @@ MUTED = {"light": "#5c6963", "dark": "#93a19a"}
 LINE = {"light": "#c9d2cd", "dark": "#3b4741"}
 
 GREETING = "Hi, I’m Hieu."
-ROLE = ["Full-stack developer,", "frontend-focused."]
+ROLE = "Full-stack developer, frontend-focused."
 
 
 # ── Text to outlines ─────────────────────────────────────────────────────────
@@ -103,12 +103,13 @@ def svg(name, w, h, label, body):
         encoding="utf-8")
 
 
-def hero(file, theme, w, h, size, baseline, role, role_size, role_y):
-    ink, muted = INK[theme], MUTED[theme]
-    assert max(text(GREETING, 0, 0, size, tracking=-0.05)[1], *(text(r, 0, 0, role_size)[1] for r in role)) <= w
-    svg(file, w, h, f"{GREETING} {' '.join(ROLE)}",
-        f'<path fill="{ink}" d="{lines([GREETING], 1, baseline, size, 1, tracking=-0.05)}"/>'
-        f'<path fill="{muted}" d="{lines(role, 1, role_y, role_size, 1.25, tracking=-0.02)}"/>')
+def hero(theme):
+    """Narrow enough to stay readable when a phone scales it down."""
+    w = 440
+    body = lines([GREETING], 1, 74, 84, 1, tracking=-0.05), lines([ROLE], 1, 118, 22, 1, tracking=-0.02)
+    assert max(text(GREETING, 1, 0, 84, tracking=-0.05)[1], text(ROLE, 1, 0, 22, tracking=-0.02)[1]) <= w
+    svg(f"hero-{theme}.svg", w, 128, f"{GREETING} {ROLE}",
+        f'<path fill="{INK[theme]}" d="{body[0]}"/><path fill="{MUTED[theme]}" d="{body[1]}"/>')
 
 
 # ── Stack: colour marks the tools used daily, the rest stay quiet ─────────────
@@ -118,10 +119,10 @@ def icon(slug, x, y, size, fill):
     return f'<path fill="{fill}" transform="translate({x:.1f} {y:.1f}) scale({size / 24:.3f})" d="{path}"/>'
 
 
-DAILY = [  # name, icon, colour on light, colour on dark
-    ("Vue", "vuedotjs", "#2f9e6e", "#42b883"),
-    ("Nuxt", "nuxt", "#00b86b", "#00dc82"),
-    ("TypeScript", "typescript", "#3178c6", "#4a90dc"),
+DAILY = [  # name, icon, colours
+    ("Vue", "vuedotjs", {"light": "#2f9e6e", "dark": "#42b883"}),
+    ("Nuxt", "nuxt", {"light": "#00b86b", "dark": "#00dc82"}),
+    ("TypeScript", "typescript", {"light": "#3178c6", "dark": "#4a90dc"}),
 ]
 ALSO = [
     ("React", "react"), ("Next.js", "nextdotjs"), ("JavaScript", "javascript"), ("Tailwind", "tailwindcss"),
@@ -130,20 +131,13 @@ ALSO = [
 ]
 
 
-def stack(file, theme, w, big, big_step, columns, row_h, small):
-    body = ""
-    for i, (name, slug, *colors) in enumerate(DAILY):
-        x, y = i * big_step, big * 0.75
-        body += icon(slug, x, y - big * 0.55, big * 1.1, colors[theme == "dark"])
-        body += f'<path fill="{INK[theme]}" d="{text(name, x + big * 1.5, y + big * 0.36, big, tracking=-0.03)[0]}"/>'
-    top, rows = big * 1.5 + 12, -(-len(ALSO) // columns)
-    for i, (name, slug) in enumerate(ALSO):
-        # Two columns read down, frontend left and backend right; five read across
-        row, column = divmod(i, columns) if columns > 2 else (i % rows, i // rows)
-        x, y = column * w / columns, top + (row + 0.5) * row_h
-        body += icon(slug, x, y - small * 0.6, small * 1.2, MUTED[theme])
-        body += f'<path fill="{MUTED[theme]}" d="{text(name, x + small * 1.75, y + small * 0.36, small)[0]}"/>'
-    svg(file, w, top + rows * row_h, ", ".join(item[0] for item in [*DAILY, *ALSO]), body)
+def tool(theme, name, slug, colors=None):
+    """One image per tool, all equally wide, so they line up in columns and wrap by themselves on a phone."""
+    size, ink = (19, INK[theme]) if colors else (15, MUTED[theme])
+    label, end = text(name, 29, 13 + size * 0.36, size, tracking=-0.01)
+    assert end <= 136, f"{name} does not fit"
+    svg(f"tool-{slug}-{theme}.svg", 136, 26, name,
+        icon(slug, 0, 13 - size * 0.55, size * 1.1, colors[theme] if colors else ink) + f'<path fill="{ink}" d="{label}"/>')
 
 
 def button(file, label, ink, fill="none", stroke="none"):
@@ -160,10 +154,9 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     button("button-portfolio.svg", "View portfolio", PAPER, fill=GREEN)
     for theme in INK:
-        hero(f"hero-{theme}.svg", theme, 840, 134, 84, 74, [" ".join(ROLE)], 24, 118)
-        hero(f"hero-narrow-{theme}.svg", theme, 360, 132, 58, 50, ROLE, 20, 90)
-        stack(f"tools-{theme}.svg", theme, 700, 20, 140, 5, 34, 15)
-        stack(f"tools-narrow-{theme}.svg", theme, 360, 17, 112, 2, 32, 15)
+        hero(theme)
+        for item in [*DAILY, *ALSO]:
+            tool(theme, *item)
         for name, label in (("cv", "Read my CV"), ("email", "Email me"), ("linkedin", "LinkedIn")):
             button(f"button-{name}-{theme}.svg", label, INK[theme], stroke=LINE[theme])
     for made in sorted(OUT.iterdir()):

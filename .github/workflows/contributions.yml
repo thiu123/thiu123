@@ -20,13 +20,12 @@ jobs:
           outputs: |
             dist/snake-light.svg?color_snake=#f9b915&color_dots=#e9efec,#a9dcc3,#4fae82,#1b8559,#006a43
             dist/snake-dark.svg?color_snake=#ffc93c&color_dots=#1a231f,#0f4d35,#1b7a54,#3aa877,#7fd6ad
-      # Trim the side margin so the grid lines up with the text, then make a copy with
-      # the snake at rest for visitors who asked for less motion
+            dist/snake-still.svg?color_snake=#eeb01c&color_dots=#80908824,#2ba67355,#2ba67399,#2ba673cc,#2ba673
+      # Trim the side margin so the grid lines up with the text. The still picture is for visitors
+      # who asked for less motion: one file, readable on light and dark
       - run: |
           sed -Ei 's/viewBox="-16 -32 880 192" width="880"/viewBox="-2 -32 852 192" width="852"/' dist/*.svg
-          for theme in light dark; do
-            sed -E 's/animation-name: ?[a-z0-9]+//g' "dist/snake-$theme.svg" > "dist/snake-$theme-still.svg"
-          done
+          sed -Ei 's/animation-name: ?[a-z0-9]+//g' dist/snake-still.svg
       # One commit, replaced every day, so the images never pile up in the history
       - name: Publish to the output branch
         working-directory: dist
