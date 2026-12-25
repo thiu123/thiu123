@@ -1,71 +1,52 @@
-<!-- Animated Banner -->
-<p align="center">
-  <img src="https://user-images.githubusercontent.com/10498744/210012254-234538ff-d198-48aa-8964-37e6fd45d227.gif" alt="Banner" width="100%">
-</p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/hero-narrow-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/hero-still.svg">
+  <source media="(max-width: 600px)" srcset="./assets/hero-narrow.svg">
+  <img src="./assets/hero.svg" width="100%" alt="Bui Trung Hieu. Full-stack developer, frontend-focused. An unstyled heading turns into the finished design as its CSS is typed.">
+</picture>
 
-<!-- Typing Animation -->
-<h1 align="center">
-  <a href="https://git.io/typing-svg">
-    <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=28&pause=1000&color=00DC82&center=true&vCenter=true&width=800&lines=Hi%2C+I'm+Bui+Trung+Hieu!+👋;A+Frontend+Developer+from+Ho+Chi+Minh+City;Passionate+about+VueJS+%26+TypeScript+💚;Always+learning+new+technologies+🚀" alt="Typing SVG" />
-  </a>
-</h1>
+<br>
 
-<h3 align="center">💻 Frontend Developer | Based in Ho Chi Minh City, Vietnam 🇻🇳</h3>
+I build interfaces in Vue 3, Nuxt 3 and TypeScript, and have done so professionally for 2 years. At Smart Digitech in Ho Chi Minh City I wrote most of the frontend of a multi-store ecommerce dashboard, and built 20+ website templates for a platform with about 4,000 clients.
 
----
+In my own projects I also build the API and database. **I'm open to new opportunities.**
 
-### 🚀 About Me  
-- 🔭 Currently working as a **Frontend Developer** in **Ho Chi Minh City, Vietnam**  
-- 🌱 Specializing in **VueJS**, **NuxtJS**, and **TypeScript**  
-- 💡 Focused on building **modern, responsive**, and **high-performance** web applications  
-- 🧠 Expanding my backend skills with **NodeJS**, **ExpressJS**, and **MongoDB**  
-- 👨‍💻 Check out my projects on [**GitHub**](https://github.com/thiu123)  
-- 📫 Reach me at **nhokhieukute2004@gmail.com**
+<a href="https://buitrunghieu-portfolio.vercel.app"><img src="./assets/button-portfolio.svg" height="44" alt="View portfolio"></a>
+<a href="https://buitrunghieu-portfolio.vercel.app/Bui-Trung-Hieu-Frontend-Developer-CV.pdf"><img src="./assets/button-cv.svg" height="44" alt="Read my CV"></a>
+<a href="mailto:buitrunghieu.dev@gmail.com"><img src="./assets/button-email.svg" height="44" alt="Email me"></a>
+<a href="https://www.linkedin.com/in/bui-hieu-b84b2b277/"><img src="./assets/button-linkedin.svg" height="44" alt="LinkedIn"></a>
 
----
+<br>
 
-### 🌐 Connect With Me  
-<p align="left">
-  <a href="https://www.linkedin.com/in/bui-hieu-b84b2b277/" target="_blank">
-    <img src="https://img.shields.io/badge/LinkedIn-0077B5?logo=linkedin&logoColor=white" alt="LinkedIn" />
-  </a>
-  <a href="https://www.facebook.com/profile.php?id=100010889416140" target="_blank">
-    <img src="https://img.shields.io/badge/Facebook-1877F2?logo=facebook&logoColor=white" alt="Facebook" />
-  </a>
-  <a href="https://instagram.com/hieu_1404" target="_blank">
-    <img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&logoColor=white" alt="Instagram" />
-  </a>
-</p>
+## Projects
 
----
+<a href="https://github.com/thiu123/project_final"><img src="./assets/thbookstore.webp" width="100%" alt="THBookStore home page with a featured book and three covers on a shelf"></a>
 
-### 🧰 Tech Stack
+### [THBookStore](https://github.com/thiu123/project_final)
 
-#### 🎨 Frontend
-<p>
-  <img src="https://skillicons.dev/icons?i=vue,nuxt,react,next,ts,tailwind,bootstrap" />
-</p>
+An online store for print books and eBooks. You can read eBooks in the browser with a PDF.js reader, search as you type, and check out with vouchers, VNPay or cash on delivery.
 
-#### 🧠 Backend & Database
-<p>
-  <img src="https://skillicons.dev/icons?i=nodejs,express,nest,mongodb" />
-</p>
+Built with Nuxt 3, NestJS and MongoDB.
 
-#### 🛠 Tools
-<p>
-  <img src="https://skillicons.dev/icons?i=git,github,figma,vscode" />
-</p>
+<br>
 
+<a href="https://github.com/thiu123/realtime-chat"><img src="./assets/realtime-chat.webp" width="100%" alt="Realtime Chat showing a frontend channel with replies, reactions and a shared file"></a>
 
----
+### [Realtime Chat](https://github.com/thiu123/realtime-chat)
 
-### 💬 Fun Facts  
-- 🎯 I love creating **beautiful, scalable** UI components and **smooth UX**  
-- ⚡ I enjoy turning ideas into **real-world interactive experiences**  
-- 🎮 Outside of coding, I like **music**, **movies**, and exploring **new technologies**
+A Slack-style messaging app for teams. It has channels, direct messages, voice and video calls over WebRTC, and a message history that keeps your scroll position as it loads.
 
----
+Built with Next.js, NestJS, Socket.IO and MySQL.
 
-<p align="center">
-  ⭐️ <b>"Code is like art — elegant, expressive, and ever-evolving."</b>
-</p>
+<br>
+
+## Stack
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg">
+  <img src="./assets/stack-light.svg" width="100%" alt="Most used: Vue, Nuxt, TypeScript. Then React, Next.js, JavaScript, Tailwind CSS. Also NestJS, Node.js, MongoDB, MySQL, Pinia, Socket.IO, WebRTC.">
+</picture>
+
+<br>
+
+You can also find me on [Facebook](https://www.facebook.com/profile.php?id=100010889416140) and [Instagram](https://instagram.com/hieu_1404).
