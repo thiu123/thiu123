@@ -1,9 +1,9 @@
 <p>
   <picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/hero-narrow-still.svg">
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/hero-still.svg">
-    <source media="(max-width: 600px)" srcset="./assets/hero-narrow.svg">
-    <img src="./assets/hero.svg" width="100%" alt="Bui Trung Hieu. Full-stack developer, frontend-focused. An unstyled heading turns into the finished design as its CSS is typed.">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/hero-narrow-dark.svg">
+    <source media="(max-width: 600px)" srcset="./assets/hero-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg">
+    <img src="./assets/hero-light.svg" width="100%" alt="Hi, I’m Hieu. Full-stack developer, frontend-focused.">
   </picture>
 </p>
 
@@ -11,26 +11,30 @@ I've built interfaces in Vue 3, Nuxt 3 and TypeScript professionally for 2 years
 
 <p>
   <a href="https://buitrunghieu-portfolio.vercel.app"><img src="./assets/button-portfolio.svg" height="44" alt="View portfolio"></a>
-  <a href="https://buitrunghieu-portfolio.vercel.app/Bui-Trung-Hieu-Frontend-Developer-CV.pdf"><img src="./assets/button-cv.svg" height="44" alt="Read my CV"></a>
-  <a href="mailto:buitrunghieu.dev@gmail.com"><img src="./assets/button-email.svg" height="44" alt="Email me"></a>
-  <a href="https://www.linkedin.com/in/bui-hieu-b84b2b277/"><img src="./assets/button-linkedin.svg" height="44" alt="LinkedIn"></a>
+  <a href="https://buitrunghieu-portfolio.vercel.app/Bui-Trung-Hieu-Frontend-Developer-CV.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/button-cv-dark.svg"><img src="./assets/button-cv-light.svg" height="44" alt="Read my CV"></picture></a>
+  <a href="mailto:buitrunghieu.dev@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/button-email-dark.svg"><img src="./assets/button-email-light.svg" height="44" alt="Email me"></picture></a>
+  <a href="https://www.linkedin.com/in/bui-hieu-b84b2b277/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/button-linkedin-dark.svg"><img src="./assets/button-linkedin-light.svg" height="44" alt="LinkedIn"></picture></a>
 </p>
 
 <p>
   <picture>
-    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/thiu123/thiu123/output/contributions-narrow-still.svg">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/thiu123/thiu123/output/contributions-still.svg">
-    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/thiu123/thiu123/output/contributions-narrow.svg">
-    <img src="https://raw.githubusercontent.com/thiu123/thiu123/output/contributions.svg" width="100%" alt="My GitHub contributions, drawn as a skyline where taller blocks are busier days">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/thiu123/thiu123/output/garden-narrow-dark-still.svg">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/thiu123/thiu123/output/garden-narrow-dark.svg">
+    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/thiu123/thiu123/output/garden-narrow-light-still.svg">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/thiu123/thiu123/output/garden-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/thiu123/thiu123/output/garden-dark-still.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/thiu123/thiu123/output/garden-dark.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/thiu123/thiu123/output/garden-light-still.svg">
+    <img src="https://raw.githubusercontent.com/thiu123/thiu123/output/garden-light.svg" width="100%" alt="My GitHub contributions, drawn as a garden: each stem is a week, each leaf an active day, and the flower is my busiest week">
   </picture>
 </p>
 
 <p>
   <picture>
-    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/stack-narrow-dark.svg">
-    <source media="(max-width: 600px)" srcset="./assets/stack-narrow-light.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg">
-    <img src="./assets/stack-light.svg" width="100%" alt="Daily tools: Vue, Nuxt, TypeScript. Also React, Next.js, JavaScript, Tailwind, Pinia, NestJS, Node.js, MongoDB, MySQL and Socket.IO.">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/tools-narrow-dark.svg">
+    <source media="(max-width: 600px)" srcset="./assets/tools-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/tools-dark.svg">
+    <img src="./assets/tools-light.svg" width="100%" alt="Daily tools: Vue, Nuxt, TypeScript. Also React, Next.js, JavaScript, Tailwind, Pinia, NestJS, Node.js, MongoDB, MySQL and Socket.IO.">
   </picture>
 </p>
 
