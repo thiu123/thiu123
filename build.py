@@ -28,7 +28,8 @@ ACCENT = {"light": GREEN, "dark": "#5fcf9f"}
 LINE = {"light": "#c9d2cd", "dark": "#3b4741"}
 
 GREETING = "Hi, I’m Hieu."
-ROLE = "Full-stack developer, frontend-focused."
+ROLE = "Frontend Developer in Ho Chi Minh City"
+TYPED = ["Passionate about VueJS & TypeScript", "Always learning new technologies"]
 
 
 # ── Text to outlines ─────────────────────────────────────────────────────────
@@ -104,84 +105,117 @@ def svg(name, w, h, label, body):
         encoding="utf-8")
 
 
-def hero(theme):
+def typed(theme, y, size):
+    """Types each line, holds it, then deletes it. One shared clock keeps the text and the caret in step."""
+    type_, hold, delete, gap = 0.06, 2.6, 0.025, 0.4
+    ends = [[text(line[:n], 1, 0, size, tracking=-0.02)[1] if n else 0 for n in range(len(line) + 1)] for line in TYPED]
+    clock, frames = 0.0, []  # (time, line, width)
+    for i, widths in enumerate(ends):
+        for width in widths:
+            frames.append((clock, i, width))
+            clock += type_
+        clock += hold
+        for width in reversed(widths[:-1]):
+            frames.append((clock, i, width))
+            clock += delete
+        clock += gap
+
+    def animate(attribute, values):
+        return (f'<animate attributeName="{attribute}" calcMode="discrete" dur="{clock:.2f}s" repeatCount="indefinite" '
+                f'keyTimes="{";".join(f"{t / clock:.4f}" for t, *_ in frames)}" '
+                f'values="{";".join(f"{v:.1f}" for v in values)}"/>')
+
+    moving = "".join(
+        f'<clipPath id="c{i}"><rect y="{y - size}" width="0" height="{size * 1.5}">'
+        f'{animate("width", [w if n == i else 0 for _, n, w in frames])}</rect></clipPath>'
+        f'<path clip-path="url(#c{i})" fill="{ACCENT[theme]}" d="{lines([line], 1, y, size, 1, tracking=-0.02)}"/>'
+        for i, line in enumerate(TYPED))
+    caret = (f'<rect y="{y - size * 0.8:.1f}" width="2" height="{size}" fill="{ACCENT[theme]}">'
+             f'{animate("x", [w + 4 for *_, w in frames])}</rect>')
+    return moving + caret
+
+
+def hero(name, ink, muted, last_line):
     """Narrow enough to stay readable when a phone scales it down."""
     w = 440
-    body = lines([GREETING], 1, 74, 84, 1, tracking=-0.05), lines([ROLE], 1, 118, 22, 1, tracking=-0.02)
-    assert max(text(GREETING, 1, 0, 84, tracking=-0.05)[1], text(ROLE, 1, 0, 22, tracking=-0.02)[1]) <= w
-    svg(f"hero-{theme}.svg", w, 128, f"{GREETING} {ROLE}",
-        f'<path fill="{INK[theme]}" d="{body[0]}"/><path fill="{MUTED[theme]}" d="{body[1]}"/>')
+    assert max(text(string, 1, 0, size, tracking=-0.02)[1] for string, size in
+               [(GREETING, 80), (ROLE, 22), *((line, 20) for line in TYPED)]) <= w - 8
+    svg(f"hero-{name}.svg", w, 160, f"{GREETING} {ROLE}. {'. '.join(TYPED).replace('&', 'and')}.",
+        f'<path fill="{ink}" d="{lines([GREETING], 1, 74, 84, 1, tracking=-0.05)}"/>'
+        f'<path fill="{muted}" d="{lines([ROLE], 1, 116, 22, 1, tracking=-0.02)}"/>{last_line}')
 
 
-# ── Stack: colour marks the tools used every day, the rest stay quiet ─────────
+# ── Stack: brand colours on the icons, so the names can stay plain ───────────
+# Version 11 is the last with both the LinkedIn and the VS Code logo
 def icon(slug, x, y, size, fill):
-    url = f"https://cdn.jsdelivr.net/npm/simple-icons@15/icons/{slug}.svg"
+    url = f"https://cdn.jsdelivr.net/npm/simple-icons@11/icons/{slug}.svg"
     path = re.search(r' d="([^"]+)"', fetch(f"{slug}.svg", url).read_text(encoding="utf-8"))[1]
     return f'<path fill="{fill}" transform="translate({x:.1f} {y:.1f}) scale({size / 24:.3f})" d="{path}"/>'
 
 
-# name, icon, then colours for the tools used every day
-FRONTEND = [
-    ("Vue", "vuedotjs", {"light": "#2f9e6e", "dark": "#42b883"}),
-    ("Nuxt", "nuxt", {"light": "#00b86b", "dark": "#00dc82"}),
-    ("TypeScript", "typescript", {"light": "#3178c6", "dark": "#4a90dc"}),
-    ("React", "react"), ("Next.js", "nextdotjs"), ("JavaScript", "javascript"),
-    ("Tailwind", "tailwindcss"), ("Pinia", "pinia"),
-]
-BACKEND = [
-    ("NestJS", "nestjs"), ("Node.js", "nodedotjs"), ("Socket.IO", "socketdotio"),
-    ("MongoDB", "mongodb"), ("MySQL", "mysql"),
-]
-
-def stack(theme, file, title, items):
-    """The two halves sit side by side on a desktop and one above the other on a phone."""
-    size, body = 15, f'<path fill="{INK[theme]}" d="{text(title, 0, 15, 16, weight=600, tracking=-0.01)[0]}"/>'
-    for i, (name, slug, *colors) in enumerate(items):
-        x, y = i % 2 * 150, 44 + i // 2 * 30
-        label, end = text(name, x + 25, y + size * 0.36, size, tracking=-0.01)
-        assert end <= x + 140, f"{name} does not fit"
-        body += icon(slug, x, y - size * 0.6, size * 1.2, colors[0][theme] if colors else MUTED[theme])
-        body += f'<path fill="{INK[theme] if colors else MUTED[theme]}" d="{label}"/>'
-    svg(f"{file}-{theme}.svg", 320, 160, f"{title}: {', '.join(item[0] for item in items)}", body)
+BLACK = (INK["light"], INK["dark"])
+# name, icon, its colour on light and on dark
+STACK = {
+    "Frontend": [
+        ("VueJS", "vuedotjs", ("#2f9e6e", "#42b883")), ("NuxtJS", "nuxt", ("#00b86b", "#00dc82")),
+        ("React", "react", ("#0b8fb3", "#61dafb")), ("Next.js", "nextdotjs", BLACK),
+        ("TypeScript", "typescript", ("#3178c6", "#4a90dc")), ("Tailwind", "tailwindcss", ("#0891b2", "#38bdf8")),
+        ("Bootstrap", "bootstrap", ("#7952b3", "#a07fd6")),
+    ],
+    "Backend & Database": [
+        ("NodeJS", "nodedotjs", ("#417e38", "#6cc24a")), ("ExpressJS", "express", BLACK),
+        ("NestJS", "nestjs", ("#e0234e", "#f0476c")), ("MongoDB", "mongodb", ("#3f9142", "#5bb75e")),
+    ],
+    "Tools": [
+        ("Git", "git", ("#f05032", "#f4694f")), ("GitHub", "github", BLACK),
+        ("Figma", "figma", ("#e5492a", "#f4694f")), ("VS Code", "visualstudiocode", ("#007acc", "#3ba0e6")),
+    ],
+}
 
 
-# ── The numbers: the one place the brand green is used large ─────────────────
-FACTS = [
-    ("2 years", ["building frontends", "professionally"]), ("~90%", ["of the commits on", "a shop dashboard"]),
-    ("20+", ["responsive website", "templates built"]), ("~4,000", ["clients on the platform", "those templates serve"]),
-]
+def stack(theme, title, items):
+    """The three groups sit side by side on a desktop and one below the other on a phone."""
+    size, w, column = 15, 230, 114
+    label = title.replace("&", "&amp;")
+    body = f'<path fill="{INK[theme]}" d="{text(title, 0, 15, 16, weight=600, tracking=-0.01)[0]}"/>'
+    for i, (name, slug, colors) in enumerate(items):
+        x, y = i % 2 * column, 46 + i // 2 * 32
+        outline, end = text(name, x + 26, y + size * 0.36, size, tracking=-0.01)
+        assert end <= x + column - 6, f"{name} does not fit"
+        body += icon(slug, x, y - size * 0.6, size * 1.2, colors[theme == "dark"])
+        body += f'<path fill="{INK[theme]}" d="{outline}"/>'
+    svg(f"stack-{title.split()[0].lower()}-{theme}.svg", w, 46 + (len(items) + 1) // 2 * 32, f"{label}: {', '.join(item[0] for item in items)}", body)
 
 
-def facts(theme, file, pair):
-    body = ""
-    for i, (value, words) in enumerate(pair):
-        x = i * 176
-        assert max(text(word, x, 0, 14)[1] for word in words) <= x + 168, f"{words} does not fit"
-        body += f'<path fill="{ACCENT[theme]}" d="{lines([value], x + 1, 34, 38, 1, weight=600, tracking=-0.04)}"/>'
-        body += f'<path fill="{MUTED[theme]}" d="{lines(words, x + 1, 60, 14, 1.35)}"/>'
-    svg(f"{file}-{theme}.svg", 346, 86, ", ".join(f"{value} {' '.join(words)}" for value, words in pair), body)
-
-
-def button(file, label, ink, fill="none", stroke="none"):
+# ── Buttons ──────────────────────────────────────────────────────────────────
+def button(file, label, ink, fill="none", stroke="none", logo=None):
     h, size, pad = 44, 16, 20
-    outline, end = text(label, pad, 27.5, size, weight=600)
+    mark = icon(logo[0], pad - 2, 13, 18, logo[1]) if logo else ""
+    outline, end = text(label, pad + 24 if logo else pad, 27.5, size, weight=600)
     w = round(end + pad)
     (OUT / file).write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{label}">'
         f'<rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="21.25" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>'
-        f'<path fill="{ink}" d="{outline}"/></svg>\n', encoding="utf-8")
+        f'{mark}<path fill="{ink}" d="{outline}"/></svg>\n', encoding="utf-8")
+
+
+CONTACTS = [
+    ("Email", "gmail", ("#ea4335", "#f2695e")), ("LinkedIn", "linkedin", ("#0a66c2", "#4a9be8")),
+    ("Facebook", "facebook", ("#0866ff", "#4c92ff")), ("Instagram", "instagram", ("#e4405f", "#f0647e")),
+]
 
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     button("button-portfolio.svg", "View portfolio", PAPER, fill=GREEN)
+    # For visitors who turned animations off. One file for both themes, so its colours suit either
+    hero("still", "#7b8580", "#7b8580", f'<path fill="#1f9466" d="{lines(TYPED[:1], 1, 148, 20, 1, tracking=-0.02)}"/>')
     for theme in INK:
-        hero(theme)
-        facts(theme, "facts-work", FACTS[:2])
-        facts(theme, "facts-reach", FACTS[2:])
-        stack(theme, "stack-frontend", "Frontend", FRONTEND)
-        stack(theme, "stack-backend", "Backend and data", BACKEND)
-        for name, label in (("cv", "Read my CV"), ("email", "Email me"), ("linkedin", "LinkedIn")):
-            button(f"button-{name}-{theme}.svg", label, INK[theme], stroke=LINE[theme])
+        hero(theme, INK[theme], MUTED[theme], typed(theme, 148, 20))
+        for title, items in STACK.items():
+            stack(theme, title, items)
+        button(f"button-cv-{theme}.svg", "Read my CV", INK[theme], stroke=LINE[theme])
+        for label, slug, colors in CONTACTS:
+            button(f"button-{label.lower()}-{theme}.svg", label, INK[theme], stroke=LINE[theme], logo=(slug, colors[theme == "dark"]))
     for made in sorted(OUT.iterdir()):
         print(f"{made.stat().st_size / 1024:6.0f} KB  {made.name}")
